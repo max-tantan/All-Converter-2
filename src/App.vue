@@ -1,7 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import CommandPalette from './components/CommandPalette.vue'
 import DataActions from './components/DataActions.vue'
 import { tools } from './tools/registry'
+
+const LAST_TOOL_KEY = 'toolbox:ui:last-tool'
 
 function routeFromHash() {
   const id = location.hash.replace(/^#\/?/, '')
@@ -10,14 +13,47 @@ function routeFromHash() {
 
 const current = ref(routeFromHash())
 const active = computed(() => tools.find((tool) => tool.id === current.value) ?? tools[0])
+const paletteOpen = ref(false)
+
+function rememberTool() {
+  try {
+    localStorage.setItem(LAST_TOOL_KEY, current.value)
+  } catch {
+    // mode privat: biarkan
+  }
+}
 
 function onHashChange() {
   current.value = routeFromHash()
+  rememberTool()
   window.scrollTo({ top: 0 })
 }
 
-onMounted(() => window.addEventListener('hashchange', onHashChange))
-onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
+function onGlobalKeydown(event) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    paletteOpen.value = !paletteOpen.value
+  }
+}
+
+onMounted(() => {
+  if (!location.hash) {
+    let last = ''
+    try {
+      last = localStorage.getItem(LAST_TOOL_KEY) ?? ''
+    } catch {
+      last = ''
+    }
+    location.replace(`#/${tools.some((tool) => tool.id === last) ? last : tools[0].id}`)
+  }
+  window.addEventListener('hashchange', onHashChange)
+  window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', onHashChange)
+  window.removeEventListener('keydown', onGlobalKeydown)
+})
 </script>
 
 <template>
@@ -25,7 +61,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
     <aside
       class="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-black/5 bg-white p-4 md:flex"
     >
-      <div class="mb-6 flex items-center gap-3 px-2 pt-1">
+      <div class="mb-5 flex items-center gap-3 px-2 pt-1">
         <span class="grid size-9 place-items-center rounded-[11px] bg-ios-blue text-white">
           <svg
             class="size-5"
@@ -45,6 +81,31 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
           <p class="text-[12px] text-ios-secondary">Alat pribadi</p>
         </div>
       </div>
+
+      <button
+        type="button"
+        class="mb-3 flex h-9 items-center gap-2 rounded-xl border border-ios-separator px-3 text-[13px] text-ios-secondary transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+        @click="paletteOpen = true"
+      >
+        <svg
+          class="size-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        Cari…
+        <kbd
+          class="ml-auto rounded border border-ios-separator px-1 font-sans text-[10px] text-ios-secondary"
+        >
+          ⌘K
+        </kbd>
+      </button>
 
       <nav class="flex flex-col gap-1" aria-label="Daftar tool">
         <a
@@ -104,11 +165,31 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
         </svg>
       </span>
       <p class="text-[15px] font-semibold tracking-tight">Toolbox</p>
-      <p class="ml-auto text-[12px] text-ios-secondary">{{ active.name }}</p>
+      <button
+        type="button"
+        class="ml-auto grid size-8 place-items-center rounded-lg text-ios-secondary outline-none hover:bg-black/[0.04] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+        aria-label="Cari tool"
+        @click="paletteOpen = true"
+      >
+        <svg
+          class="size-[18px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+      </button>
     </header>
 
     <main class="px-5 pt-6 pb-28 md:px-10 md:pt-10 md:pb-12">
-      <component :is="active.component" />
+      <KeepAlive>
+        <component :is="active.component" />
+      </KeepAlive>
 
       <div class="mx-auto mt-10 w-full max-w-[720px] border-t border-ios-separator pt-4 md:hidden">
         <p class="mb-2 text-[11px] font-medium tracking-wide text-ios-secondary uppercase">Data</p>
@@ -121,7 +202,10 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
       style="padding-bottom: env(safe-area-inset-bottom)"
       aria-label="Daftar tool"
     >
-      <div class="grid grid-cols-4 py-1.5">
+      <div
+        class="grid py-1.5"
+        :style="{ gridTemplateColumns: `repeat(${tools.length}, minmax(0, 1fr))` }"
+      >
         <a
           v-for="tool in tools"
           :key="tool.id"
@@ -146,5 +230,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
         </a>
       </div>
     </nav>
+
+    <CommandPalette v-if="paletteOpen" @close="paletteOpen = false" />
   </div>
 </template>

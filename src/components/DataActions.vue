@@ -1,19 +1,9 @@
 <script setup>
 import { ref } from 'vue'
-import { exportAll, importAll } from '../lib/storage'
+import { downloadBackup, importAll } from '../lib/storage'
 
 const input = ref(null)
 const error = ref('')
-
-function download() {
-  const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `toolbox-backup-${new Date().toISOString().slice(0, 10)}.json`
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 async function handleImport(event) {
   const file = event.target.files?.[0]
@@ -45,7 +35,7 @@ async function handleImport(event) {
       <button
         type="button"
         class="h-9 flex-1 rounded-[9px] border border-ios-separator bg-white text-[13px] font-medium text-ios-label transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
-        @click="download"
+        @click="downloadBackup"
       >
         Ekspor
       </button>

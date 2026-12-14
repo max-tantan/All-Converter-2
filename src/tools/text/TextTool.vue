@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useLocalStorage } from '../../lib/storage'
 
 const MODES = [
   { id: 'json', label: 'JSON' },
@@ -7,8 +8,8 @@ const MODES = [
   { id: 'url', label: 'URL' },
 ]
 
-const mode = ref('json')
-const input = ref('')
+const mode = useLocalStorage('teks:mode', 'json')
+const input = useLocalStorage('teks:input', '')
 const output = ref('')
 const error = ref('')
 const copied = ref(false)

@@ -44,6 +44,16 @@ export function exportAll() {
   return { version: 1, exportedAt: new Date().toISOString(), data }
 }
 
+export function downloadBackup() {
+  const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `toolbox-backup-${new Date().toISOString().slice(0, 10)}.json`
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 export function importAll(payload) {
   const data = payload?.data
   if (!data || typeof data !== 'object') throw new Error('File cadangan tidak dikenali.')

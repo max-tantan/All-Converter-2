@@ -33,4 +33,18 @@ export const tools = [
     icon: ['M4 4h5v5H4z', 'M15 4h5v5h-5z', 'M4 15h5v5H4z', 'M15 15h.01', 'M15 19h.01', 'M19 15h.01', 'M19 19h.01'],
     component: defineAsyncComponent(() => import('./qr/QrTool.vue')),
   },
+  {
+    id: 'fokus',
+    name: 'Fokus',
+    short: 'Fokus',
+    icon: ['M12 3a9 9 0 1 0 9 9', 'M12 7v5l3 2'],
+    component: defineAsyncComponent(() => import('./focus/FocusTool.vue')),
+  },
+  {
+    id: 'keamanan',
+    name: 'Keamanan',
+    short: 'Aman',
+    icon: ['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', 'M9.5 12l2 2 3.5-4'],
+    component: defineAsyncComponent(() => import('./security/SecurityTool.vue')),
+  },
 ]

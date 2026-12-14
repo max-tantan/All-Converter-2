@@ -1,9 +1,10 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onActivated, onMounted, ref } from 'vue'
 import { useLocalStorage } from '../../lib/storage'
 
 const items = useLocalStorage('todo:v1', [])
 const draft = ref('')
+const draftInput = ref(null)
 const filter = ref('all')
 const editingId = ref(null)
 const editingText = ref('')
@@ -59,6 +60,14 @@ function saveEdit() {
 function clearDone() {
   items.value = items.value.filter((item) => !item.done)
 }
+
+// Fokus otomatis hanya di desktop; di HP tidak memunculkan keyboard saat app dibuka.
+function focusDraft() {
+  if (window.matchMedia('(min-width: 768px)').matches) draftInput.value?.focus()
+}
+
+onMounted(focusDraft)
+onActivated(focusDraft)
 </script>
 
 <template>
@@ -90,6 +99,7 @@ function clearDone() {
     >
       <form class="flex gap-2" @submit.prevent="add">
         <input
+          ref="draftInput"
           v-model="draft"
           type="text"
           placeholder="Mau ngapain hari ini?"

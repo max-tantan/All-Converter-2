@@ -1,9 +1,10 @@
 <script setup>
 import QRCode from 'qrcode'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useLocalStorage } from '../../lib/storage'
 
-const text = ref('')
-const size = ref(256)
+const text = useLocalStorage('qr:text', '')
+const size = useLocalStorage('qr:size', 256)
 const canvas = ref(null)
 const ready = ref(false)
 const error = ref('')

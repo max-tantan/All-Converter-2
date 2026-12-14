@@ -4,6 +4,7 @@ import DropZone from './components/DropZone.vue'
 import ResultCard from './components/ResultCard.vue'
 import { convertToAudio, ensureFFmpeg } from '../../lib/ffmpeg'
 import { formatBytes } from '../../lib/format'
+import { useLocalStorage } from '../../lib/storage'
 
 const MAX_BYTES = 2 * 1024 ** 3
 const VIDEO_EXT = /\.(mp4|m4v|mov|mkv|webm|avi|ogv|wmv|flv|3gp|mpe?g|ts)$/i
@@ -11,8 +12,8 @@ const BITRATES = ['128k', '192k', '320k']
 
 const status = ref('idle')
 const file = ref(null)
-const format = ref('mp3')
-const bitrate = ref('192k')
+const format = useLocalStorage('video:format', 'mp3')
+const bitrate = useLocalStorage('video:bitrate', '192k')
 const progress = ref(0)
 const error = ref('')
 const resultUrl = ref('')

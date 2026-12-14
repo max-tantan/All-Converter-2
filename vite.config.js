@@ -34,6 +34,24 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
+        shortcuts: [
+          {
+            name: 'To-do',
+            url: '/#/todo',
+            icons: [{ src: '/icon-192.png', sizes: '192x192' }],
+          },
+          {
+            name: 'Video ke Audio',
+            url: '/#/video',
+            icons: [{ src: '/icon-192.png', sizes: '192x192' }],
+          },
+          {
+            name: 'QR',
+            url: '/#/qr',
+            icons: [{ src: '/icon-192.png', sizes: '192x192' }],
+          },
+        ],
+        categories: ['productivity', 'utilities'],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
