@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+
+  --color-ios-blue: #007aff;
+  --color-ios-bg: #f2f2f7;
+  --color-ios-label: #1c1c1e;
+  --color-ios-secondary: #8e8e93;
+  --color-ios-separator: #e5e5ea;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-ios-bg font-sans text-ios-label;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+}
