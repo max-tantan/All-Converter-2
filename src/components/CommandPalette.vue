@@ -1,125 +1,62 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { downloadBackup } from '../lib/storage'
+import { searchItems } from '../lib/search'
 import { tools } from '../tools/registry'
+import AppDialog from './AppDialog.vue'
 
 const emit = defineEmits(['close'])
 const query = ref('')
 const selected = ref(0)
-const input = ref(null)
+const list = ref(null)
+const actions = [
+  ...tools.map((tool) => ({ ...tool, label: tool.name, href: '#/' + tool.id })),
+  { id: 'export', label: 'Ekspor data', hint: 'Unduh cadangan JSON' },
+]
+const items = computed(() => searchItems(actions, query.value))
+const activeId = computed(() => items.value[selected.value] ? 'search-' + items.value[selected.value].id : undefined)
 
-const items = computed(() => {
-  const list = [
-    ...tools.map((tool) => ({
-      id: tool.id,
-      label: tool.name,
-      hint: 'Buka tool',
-      run: () => {
-        location.hash = `#/${tool.id}`
-      },
-    })),
-    { id: 'export', label: 'Ekspor data', hint: 'Unduh cadangan JSON', run: downloadBackup },
-  ]
-
-  const term = query.value.trim().toLowerCase()
-  return term ? list.filter((item) => item.label.toLowerCase().includes(term)) : list
-})
-
-watch(query, () => {
-  selected.value = 0
-})
+watch(query, () => { selected.value = 0 })
+watch(activeId, () => {
+  list.value?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+}, { flush: 'post' })
 
 function choose(item) {
   if (!item) return
-  item.run()
-  emit('close')
+  const navigating = item.href && location.hash !== item.href
+  if (item.href) location.hash = item.href
+  else downloadBackup()
+  emit('close', Boolean(navigating))
 }
 
 function onKeydown(event) {
-  if (event.key === 'Escape') return emit('close')
-  if (event.key === 'ArrowDown') {
+  if (!items.value.length) return
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    selected.value = (selected.value + 1) % items.value.length
+    const delta = event.key === 'ArrowDown' ? 1 : -1
+    selected.value = (selected.value + delta + items.value.length) % items.value.length
   }
-  if (event.key === 'ArrowUp') {
-    event.preventDefault()
-    selected.value = (selected.value - 1 + items.value.length) % items.value.length
-  }
-  if (event.key === 'Enter') {
+  if (event.key === 'Enter' && !event.isComposing) {
     event.preventDefault()
     choose(items.value[selected.value])
   }
 }
-
-onMounted(() => input.value?.focus())
 </script>
 
 <template>
-  <div
-    class="fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4 pt-[12vh] backdrop-blur-sm"
-    @click.self="emit('close')"
-  >
-    <div
-      class="w-full max-w-[480px] overflow-hidden rounded-2xl border border-black/5 bg-white shadow-2xl"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Cari tool"
-    >
-      <div class="flex items-center gap-3 border-b border-ios-separator px-4">
-        <svg
-          class="size-4 shrink-0 text-ios-secondary"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <input
-          ref="input"
-          v-model="query"
-          type="text"
-          placeholder="Cari tool atau aksi…"
-          aria-label="Cari tool"
-          class="h-12 min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ios-secondary/70"
-          @keydown="onKeydown"
-        />
-        <kbd
-          class="rounded-md border border-ios-separator px-1.5 py-0.5 font-sans text-[11px] text-ios-secondary"
-        >
-          Esc
-        </kbd>
-      </div>
-
-      <ul v-if="items.length" class="max-h-[320px] overflow-y-auto p-2">
-        <li v-for="(item, index) in items" :key="item.id">
-          <button
-            type="button"
-            class="flex h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] transition-colors"
-            :class="
-              index === selected
-                ? 'bg-ios-blue/10 font-medium text-ios-blue'
-                : 'text-ios-label hover:bg-black/[0.04]'
-            "
-            @mouseenter="selected = index"
-            @click="choose(item)"
-          >
-            <span>{{ item.label }}</span>
-            <span class="text-[11px] text-ios-secondary">{{ item.hint }}</span>
-          </button>
-        </li>
-      </ul>
-
-      <p v-else class="px-4 py-6 text-center text-[13px] text-ios-secondary">
-        Tidak ada yang cocok.
-      </p>
-
-      <div class="border-t border-ios-separator px-4 py-2 text-[11px] text-ios-secondary">
-        ↑↓ pilih · Enter buka · Esc tutup
-      </div>
-    </div>
-  </div>
+  <AppDialog label="Cari alat" @close="emit('close', false)">
+    <h2>Cari alat</h2>
+    <input v-model="query" type="search" autofocus role="combobox" aria-label="Cari alat"
+      aria-autocomplete="list" :aria-expanded="Boolean(items.length)" aria-controls="search-results"
+      :aria-activedescendant="activeId" placeholder="Coba foto 200 KB atau scan QR"
+      class="palette-input" @keydown="onKeydown" />
+    <ul id="search-results" ref="list" v-show="items.length" class="palette-list" role="listbox" aria-label="Hasil pencarian">
+      <li v-for="(item, index) in items" :id="'search-' + item.id" :key="item.id"
+        role="option" :aria-selected="index === selected" @mouseenter="selected = index"
+        @mousedown.prevent @click="choose(item)">
+        <strong>{{ item.label }}</strong><span>{{ item.hint }}</span>
+      </li>
+    </ul>
+    <p v-if="!items.length" role="status">Belum ketemu. Coba “foto”, “suara”, atau “QR”.</p>
+  </AppDialog>
 </template>

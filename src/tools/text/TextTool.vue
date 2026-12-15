@@ -1,4 +1,5 @@
 <script setup>
+import RibbonArt from '../../components/RibbonArt.vue'
 import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '../../lib/storage'
 
@@ -79,43 +80,30 @@ watch(mode, () => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[720px]">
-    <header class="mb-6 flex items-center gap-3">
-      <span class="grid size-11 place-items-center rounded-[13px] bg-ios-blue text-white">
-        <svg
-          class="size-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1" />
-          <path d="M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1" />
-        </svg>
-      </span>
+  <div class="tool-page mx-auto w-full max-w-[1080px]">
+    <header class="tool-heading">
       <div>
-        <h1 class="text-[22px] leading-tight font-semibold tracking-tight">Teks</h1>
-        <p class="text-[13px] text-ios-secondary">JSON, Base64, dan URL</p>
+        <h1>Teks</h1>
+        <p>JSON, Base64, dan URL</p>
       </div>
+      <RibbonArt tool="teks" />
     </header>
 
     <section
-      class="flex flex-col gap-5 rounded-[18px] border border-black/[0.05] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]"
+      class="text-editor tool-surface"
     >
-      <div class="flex gap-1 rounded-xl bg-black/[0.05] p-1">
+      <div class="editor-modes flex gap-1 rounded-xl bg-wash p-1">
         <button
           v-for="option in MODES"
           :key="option.id"
           type="button"
-          class="h-9 flex-1 rounded-[9px] text-[13px] font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+          class="h-11 flex-1 rounded-[9px] text-sm font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
           :class="
             mode === option.id
-              ? 'bg-white text-ios-label shadow-sm'
-              : 'text-ios-secondary hover:text-ios-label'
+              ? 'bg-white text-ink shadow-sm'
+              : 'text-muted hover:text-ink'
           "
+          :aria-pressed="mode === option.id"
           @click="mode = option.id"
         >
           {{ option.label }}
@@ -123,8 +111,8 @@ watch(mode, () => {
       </div>
 
       <div>
-        <label for="teks-input" class="mb-2 block text-[12px] font-medium tracking-wide text-ios-secondary uppercase">
-          Input
+        <label for="teks-input" class="mb-2 flex min-h-11 items-center text-sm font-medium text-muted">
+          Masukan
         </label>
         <textarea
           id="teks-input"
@@ -132,16 +120,16 @@ watch(mode, () => {
           rows="6"
           spellcheck="false"
           :placeholder="placeholders[mode]"
-          class="w-full resize-y rounded-xl border border-ios-separator bg-white p-3 font-mono text-[13px] leading-relaxed outline-none placeholder:text-ios-secondary/60 focus:border-ios-blue/50 focus:ring-2 focus:ring-ios-blue/20"
+          class="w-full resize-y rounded-xl border border-edge bg-white p-3 font-mono text-sm leading-relaxed outline-none placeholder:text-muted focus:border-cobalt/50 focus:ring-2 focus:ring-cobalt/20"
         ></textarea>
       </div>
 
-      <div class="flex gap-2">
+      <div class="editor-actions flex gap-2">
         <button
           v-for="action in actions"
           :key="action.id"
           type="button"
-          class="h-11 flex-1 rounded-xl bg-ios-blue text-[14px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40 active:scale-[0.99] active:bg-[#0069dd] disabled:opacity-40"
+          class="h-11 flex-1 rounded-xl bg-cobalt text-[14px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 active:scale-[0.99] active:bg-cobalt-deep disabled:opacity-40"
           :disabled="!input.trim()"
           @click="run(action.id)"
         >
@@ -149,17 +137,17 @@ watch(mode, () => {
         </button>
       </div>
 
-      <p v-if="error" class="text-[13px] text-red-600">{{ error }}</p>
+      <p v-if="error" role="alert" class="editor-error text-sm text-error">{{ error }}</p>
 
-      <div v-if="output">
-        <div class="mb-2 flex items-center justify-between">
-          <label for="teks-output" class="text-[12px] font-medium tracking-wide text-ios-secondary uppercase">
+      <div class="editor-output min-w-0">
+        <div class="mb-2 flex min-h-11 items-center justify-between">
+          <label for="teks-output" class="text-sm font-medium tracking-wide text-muted uppercase">
             Hasil
           </label>
           <button
             type="button"
-            class="text-[12px] font-medium text-ios-blue outline-none focus-visible:underline"
-            @click="copy"
+            class="text-sm font-medium text-cobalt outline-none focus-visible:underline"
+            v-if="output" @click="copy"
           >
             {{ copied ? 'Tersalin' : 'Salin' }}
           </button>
@@ -167,10 +155,11 @@ watch(mode, () => {
         <textarea
           id="teks-output"
           :value="output"
+          placeholder="Hasil muncul di sini"
           rows="6"
           readonly
           spellcheck="false"
-          class="w-full resize-y rounded-xl border border-ios-separator bg-ios-bg p-3 font-mono text-[13px] leading-relaxed outline-none"
+          class="w-full resize-y rounded-xl border border-edge bg-paper p-3 font-mono text-sm leading-relaxed outline-none"
         ></textarea>
       </div>
     </section>

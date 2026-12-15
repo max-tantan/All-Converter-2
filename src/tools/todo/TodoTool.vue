@@ -1,4 +1,5 @@
 <script setup>
+import RibbonArt from '../../components/RibbonArt.vue'
 import { computed, nextTick, onActivated, onMounted, ref } from 'vue'
 import { useLocalStorage } from '../../lib/storage'
 
@@ -71,31 +72,17 @@ onActivated(focusDraft)
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[560px]">
-    <header class="mb-6 flex items-center gap-3">
-      <span class="grid size-11 place-items-center rounded-[13px] bg-ios-blue text-white">
-        <svg
-          class="size-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M9 11.5l2 2 4-4" />
-          <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
-        </svg>
-      </span>
+  <div class="tool-page mx-auto w-full max-w-[680px]">
+    <header class="tool-heading">
       <div>
-        <h1 class="text-[22px] leading-tight font-semibold tracking-tight">To-do</h1>
-        <p class="text-[13px] text-ios-secondary">Tersimpan di browser ini</p>
+        <h1>To-do</h1>
+        <p>Tersimpan di browser ini</p>
       </div>
+      <RibbonArt tool="todo" />
     </header>
 
     <section
-      class="rounded-[18px] border border-black/[0.05] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]"
+      class="tool-surface"
     >
       <form class="flex gap-2" @submit.prevent="add">
         <input
@@ -104,12 +91,12 @@ onActivated(focusDraft)
           type="text"
           placeholder="Mau ngapain hari ini?"
           aria-label="Tugas baru"
-          class="h-11 min-w-0 flex-1 rounded-xl bg-ios-bg px-3.5 text-[14px] outline-none placeholder:text-ios-secondary/80 focus:ring-2 focus:ring-ios-blue/30"
+          class="h-11 min-w-0 flex-1 rounded-xl bg-paper px-3.5 text-[14px] outline-none placeholder:text-muted focus:ring-2 focus:ring-cobalt/30"
         />
         <button
           type="submit"
           aria-label="Tambah tugas"
-          class="grid size-11 shrink-0 place-items-center rounded-xl bg-ios-blue text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40 active:scale-95 active:bg-[#0069dd] disabled:opacity-40"
+          class="grid size-11 shrink-0 place-items-center rounded-xl bg-cobalt text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 active:scale-95 active:bg-cobalt-deep disabled:opacity-40"
           :disabled="!draft.trim()"
         >
           <svg
@@ -131,12 +118,13 @@ onActivated(focusDraft)
           v-for="option in FILTERS"
           :key="option.id"
           type="button"
-          class="h-8 flex-1 rounded-[9px] text-[13px] font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+          class="h-8 flex-1 rounded-[9px] text-sm font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
           :class="
             filter === option.id
-              ? 'bg-white text-ios-label shadow-sm'
-              : 'text-ios-secondary hover:text-ios-label'
+              ? 'bg-white text-ink shadow-sm'
+              : 'text-muted hover:text-ink'
           "
+          :aria-pressed="filter === option.id"
           @click="filter = option.id"
         >
           {{ option.label }}
@@ -147,12 +135,12 @@ onActivated(focusDraft)
         <li
           v-for="item in visible"
           :key="item.id"
-          class="group flex items-start gap-3 border-b border-ios-separator py-3 last:border-0"
+          class="group flex items-start gap-3 border-b border-edge py-3 last:border-0"
         >
           <button
             type="button"
-            class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
-            :class="item.done ? 'border-ios-blue bg-ios-blue text-white' : 'border-ios-separator hover:border-ios-blue'"
+            class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
+            :class="item.done ? 'border-cobalt bg-cobalt text-white' : 'border-edge hover:border-cobalt'"
             :aria-label="item.done ? 'Tandai belum selesai' : 'Tandai selesai'"
             :aria-pressed="item.done"
             @click="toggle(item)"
@@ -177,7 +165,7 @@ onActivated(focusDraft)
             :ref="setEditInput"
             v-model="editingText"
             type="text"
-            class="min-w-0 flex-1 rounded-lg border border-ios-blue/40 bg-white px-2 py-1 text-[14px] outline-none focus:ring-2 focus:ring-ios-blue/20"
+            class="min-w-0 flex-1 rounded-lg border border-cobalt/40 bg-white px-2 py-1 text-[14px] outline-none focus:ring-2 focus:ring-cobalt/20"
             @keydown.enter.prevent="saveEdit"
             @keydown.esc="editingId = null"
             @blur="saveEdit"
@@ -186,7 +174,7 @@ onActivated(focusDraft)
             v-else
             type="button"
             class="min-w-0 flex-1 text-left text-[14px] leading-snug break-words outline-none focus-visible:underline"
-            :class="item.done ? 'text-ios-secondary line-through' : ''"
+            :class="item.done ? 'text-muted line-through' : ''"
             @click="startEdit(item)"
           >
             {{ item.text }}
@@ -194,7 +182,7 @@ onActivated(focusDraft)
 
           <button
             type="button"
-            class="mt-0.5 shrink-0 text-ios-secondary opacity-100 transition-opacity outline-none hover:text-red-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+            class="mt-0.5 shrink-0 text-muted opacity-100 transition-opacity outline-none hover:text-error focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
             aria-label="Hapus tugas"
             @click="remove(item.id)"
           >
@@ -213,19 +201,19 @@ onActivated(focusDraft)
         </li>
       </ul>
 
-      <p v-else class="py-8 text-center text-[13px] text-ios-secondary">
+      <p v-else class="py-8 text-center text-sm text-muted">
         {{ items.length ? 'Tidak ada tugas di filter ini.' : 'Belum ada tugas. Tambah satu di atas.' }}
       </p>
 
       <div
         v-if="items.length"
-        class="mt-4 flex items-center justify-between text-[12px] text-ios-secondary"
+        class="mt-4 flex items-center justify-between text-sm text-muted"
       >
         <span>{{ remaining }} tersisa</span>
         <button
           v-if="doneCount"
           type="button"
-          class="font-medium text-ios-blue outline-none focus-visible:underline"
+          class="font-medium text-cobalt outline-none focus-visible:underline"
           @click="clearDone"
         >
           Hapus {{ doneCount }} selesai

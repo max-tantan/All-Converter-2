@@ -1,4 +1,5 @@
 <script setup>
+import RibbonArt from '../../components/RibbonArt.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '../../lib/storage'
 
@@ -115,34 +116,20 @@ onBeforeUnmount(() => clearInterval(interval))
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[440px]">
-    <header class="mb-6 flex items-center gap-3">
-      <span class="grid size-11 place-items-center rounded-[13px] bg-ios-blue text-white">
-        <svg
-          class="size-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-      </span>
+  <div class="tool-page mx-auto w-full max-w-[680px]">
+    <header class="tool-heading">
       <div>
-        <h1 class="text-[22px] leading-tight font-semibold tracking-tight">Fokus</h1>
-        <p class="text-[13px] text-ios-secondary">Pomodoro 25 menit + istirahat 5 menit</p>
+        <h1>Fokus</h1>
+        <p>Pomodoro 25 menit + istirahat 5 menit</p>
       </div>
+      <RibbonArt tool="fokus" />
     </header>
 
     <section
-      class="rounded-[18px] border border-black/[0.05] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]"
+      class="tool-surface"
     >
       <div class="flex justify-center">
-        <div class="relative grid size-52 place-items-center">
+        <div class="relative grid aspect-square w-full max-w-72 place-items-center">
           <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
             <circle
               cx="80"
@@ -161,17 +148,19 @@ onBeforeUnmount(() => clearInterval(interval))
               stroke="currentColor"
               stroke-width="8"
               stroke-linecap="round"
-              class="text-ios-blue transition-[stroke-dashoffset] duration-300"
+              class="text-cobalt transition-[stroke-dashoffset] duration-300"
               :stroke-dasharray="2 * Math.PI * 70"
               :stroke-dashoffset="2 * Math.PI * 70 * (1 - progress)"
             />
+            <line v-for="minute in 5" :key="minute" x1="146" x2="151" y1="80" y2="80"
+              :transform="'rotate(' + (minute - 1) * 72 + ' 80 80)'" stroke="var(--color-sheet)" stroke-width="2" />
           </svg>
           <div class="text-center">
-            <p class="text-[12px] font-medium tracking-wide text-ios-secondary uppercase">
+            <p role="status" class="text-sm font-medium text-muted">
               {{ mode === 'focus' ? 'Fokus' : 'Istirahat' }}
             </p>
             <p
-              class="mt-1 text-[44px] leading-none font-semibold tracking-tight tabular-nums"
+              class="mt-1 font-display text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl"
               aria-live="off"
             >
               {{ display }}
@@ -183,14 +172,14 @@ onBeforeUnmount(() => clearInterval(interval))
       <div class="mt-6 flex gap-2">
         <button
           type="button"
-          class="flex h-12 flex-1 items-center justify-center rounded-xl bg-ios-blue text-[15px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40 active:scale-[0.99] active:bg-[#0069dd]"
+          class="flex h-12 flex-1 items-center justify-center rounded-xl bg-cobalt text-[15px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 active:scale-[0.99] active:bg-cobalt-deep"
           @click="start"
         >
           {{ running ? 'Jeda' : 'Mulai' }}
         </button>
         <button
           type="button"
-          class="h-12 flex-1 rounded-xl border border-ios-separator text-[15px] font-medium text-ios-label transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+          class="h-12 flex-1 rounded-xl border border-edge text-[15px] font-medium text-ink transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-cobalt/40"
           @click="reset"
         >
           Ulang
@@ -200,36 +189,38 @@ onBeforeUnmount(() => clearInterval(interval))
       <div class="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-black/[0.05] p-1">
         <button
           type="button"
-          class="h-9 rounded-[9px] text-[13px] font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+          class="h-11 rounded-[9px] text-sm font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
           :class="
             mode === 'focus'
-              ? 'bg-white text-ios-label shadow-sm'
-              : 'text-ios-secondary hover:text-ios-label'
+              ? 'bg-white text-ink shadow-sm'
+              : 'text-muted hover:text-ink'
           "
+          :aria-pressed="mode === 'focus'"
           @click="switchMode('focus')"
         >
           Fokus 25
         </button>
         <button
           type="button"
-          class="h-9 rounded-[9px] text-[13px] font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+          class="h-11 rounded-[9px] text-sm font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
           :class="
             mode === 'break'
-              ? 'bg-white text-ios-label shadow-sm'
-              : 'text-ios-secondary hover:text-ios-label'
+              ? 'bg-white text-ink shadow-sm'
+              : 'text-muted hover:text-ink'
           "
+          :aria-pressed="mode === 'break'"
           @click="switchMode('break')"
         >
           Istirahat 5
         </button>
       </div>
 
-      <p class="mt-4 text-center text-[12px] text-ios-secondary">
+      <p class="mt-4 text-center text-sm text-muted">
         {{ stats.count }} sesi fokus selesai hari ini
       </p>
     </section>
 
-    <p class="mt-4 text-center text-[12px] text-ios-secondary">
+    <p class="mt-4 text-center text-sm text-muted">
       Notifikasi diminta saat timer pertama kali dijalankan
     </p>
   </div>

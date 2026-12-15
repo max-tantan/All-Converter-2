@@ -19,14 +19,14 @@ defineEmits(['reset'])
     <a
       :href="url"
       :download="name"
-      class="flex h-12 items-center justify-center rounded-xl bg-ios-blue text-[15px] font-semibold text-white transition-[transform,background-color] active:scale-[0.99] active:bg-[#0069dd]"
+      class="flex h-12 items-center justify-center rounded-xl bg-cobalt text-[15px] font-semibold text-white transition-[transform,background-color] active:scale-[0.99] active:bg-cobalt-deep"
     >
       Unduh {{ name }}
     </a>
 
     <button
       type="button"
-      class="text-[14px] font-medium text-ios-blue outline-none focus-visible:underline"
+      class="text-[14px] font-medium text-cobalt outline-none focus-visible:underline"
       @click="$emit('reset')"
     >
       Konversi video lain

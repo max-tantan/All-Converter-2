@@ -1,27 +1,47 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref, shallowRef } from 'vue'
 import { downloadBackup, importAll } from '../lib/storage'
 
 const input = ref(null)
+const cancel = ref(null)
+const importButton = ref(null)
 const error = ref('')
+const pending = shallowRef(null)
+const reading = ref(false)
 
 async function handleImport(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
-  if (!file) return
+  if (!file || reading.value) return
   error.value = ''
-
-  let payload
+  reading.value = true
   try {
-    payload = JSON.parse(await file.text())
+    const payload = JSON.parse(await file.text())
+    if (!payload?.data || typeof payload.data !== 'object' ||
+        !Object.keys(payload.data).some((key) => key.startsWith('toolbox:'))) {
+      error.value = 'File ini tidak berisi cadangan Toolbox.'
+      return
+    }
+    pending.value = { name: file.name, payload }
+    await nextTick()
+    cancel.value?.focus()
   } catch {
     error.value = 'File bukan JSON yang valid.'
-    return
+  } finally {
+    reading.value = false
   }
+}
 
-  if (!confirm('Timpa data toolbox di browser ini dengan isi file cadangan?')) return
+async function cancelImport() {
+  pending.value = null
+  error.value = ''
+  await nextTick()
+  importButton.value?.focus()
+}
+
+function restore() {
   try {
-    importAll(payload)
+    importAll(pending.value.payload)
     location.reload()
   } catch (err) {
     error.value = err.message
@@ -30,30 +50,19 @@ async function handleImport(event) {
 </script>
 
 <template>
-  <div>
-    <div class="flex gap-2">
-      <button
-        type="button"
-        class="h-9 flex-1 rounded-[9px] border border-ios-separator bg-white text-[13px] font-medium text-ios-label transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
-        @click="downloadBackup"
-      >
-        Ekspor
-      </button>
-      <button
-        type="button"
-        class="h-9 flex-1 rounded-[9px] border border-ios-separator bg-white text-[13px] font-medium text-ios-label transition-colors outline-none hover:bg-black/[0.02] focus-visible:ring-2 focus-visible:ring-ios-blue/40"
-        @click="input.click()"
-      >
-        Impor
-      </button>
+  <div class="data-actions">
+    <div v-if="pending" class="grid gap-3">
+      <p class="wrap-anywhere">Timpa data dengan <strong>{{ pending.name }}</strong>? Aplikasi akan dimuat ulang dan proses aktif akan berhenti.</p>
+      <div class="flex flex-wrap gap-2">
+        <button ref="cancel" type="button" class="nav-action" @click="cancelImport">Batal</button>
+        <button type="button" class="action-primary" @click="restore">Timpa data</button>
+      </div>
     </div>
-    <p v-if="error" class="mt-2 text-[12px] text-red-600">{{ error }}</p>
-    <input
-      ref="input"
-      type="file"
-      accept="application/json,.json"
-      class="hidden"
-      @change="handleImport"
-    />
+    <div v-else class="flex flex-wrap gap-2">
+      <button type="button" class="action-primary" @click="downloadBackup">Ekspor data</button>
+      <button ref="importButton" type="button" class="nav-action" :disabled="reading" @click="input.click()">Impor cadangan</button>
+      <input ref="input" type="file" accept=".json,application/json" hidden @change="handleImport" />
+    </div>
+    <p v-if="error" role="alert" class="mt-3 text-error">{{ error }}</p>
   </div>
 </template>

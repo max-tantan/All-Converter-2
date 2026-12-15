@@ -23,11 +23,11 @@ function handleDrop(event) {
 <template>
   <button
     type="button"
-    class="flex w-full cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed px-6 py-14 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+    class="flex w-full cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed px-6 py-14 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
     :class="
       dragging
-        ? 'border-ios-blue bg-ios-blue/[0.06]'
-        : 'border-ios-separator hover:border-ios-blue/40 hover:bg-black/[0.015]'
+        ? 'border-cobalt bg-cobalt/[0.06]'
+        : 'border-edge hover:border-cobalt/40 hover:bg-black/[0.015]'
     "
     @click="openPicker"
     @dragenter.prevent="dragging = true"
@@ -36,7 +36,7 @@ function handleDrop(event) {
     @drop.prevent="handleDrop"
   >
     <svg
-      class="size-9 text-ios-blue"
+      class="size-9 text-cobalt"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -48,8 +48,8 @@ function handleDrop(event) {
       <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
       <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
     </svg>
-    <span class="text-[15px] font-medium text-ios-label">Seret video ke sini</span>
-    <span class="text-[13px] leading-relaxed text-ios-secondary">
+    <span class="text-[15px] font-medium text-ink">Seret video ke sini</span>
+    <span class="text-sm leading-relaxed text-muted">
       atau klik untuk memilih file<br />
       MP4, MOV, MKV, WebM
     </span>

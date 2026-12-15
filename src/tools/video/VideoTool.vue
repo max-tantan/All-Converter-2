@@ -1,4 +1,5 @@
 <script setup>
+import RibbonArt from '../../components/RibbonArt.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import DropZone from './components/DropZone.vue'
 import ResultCard from './components/ResultCard.vue'
@@ -88,54 +89,42 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[520px]">
-    <header class="mb-6 flex items-center gap-3">
-      <span class="grid size-11 place-items-center rounded-[13px] bg-ios-blue text-white">
-        <svg
-          class="size-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" />
-        </svg>
-      </span>
+  <div class="tool-page mx-auto w-full max-w-[1080px]">
+    <header class="tool-heading">
       <div>
-        <h1 class="text-[22px] leading-tight font-semibold tracking-tight">Video ke Audio</h1>
-        <p class="text-[13px] text-ios-secondary">Video jadi MP3 atau WAV, tanpa unggah</p>
+        <h1>Video ke Audio</h1>
+        <p>Video jadi MP3 atau WAV, tanpa unggah</p>
       </div>
+      <RibbonArt tool="video" />
     </header>
 
-    <section
-      class="rounded-[18px] border border-black/[0.05] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]"
-    >
-      <DropZone v-if="status === 'idle'" @file="pickFile" />
-
-      <div v-else-if="status === 'error'">
-        <p class="text-[15px] font-semibold text-red-600">Tidak bisa dilanjutkan</p>
-        <p class="mt-1 text-[14px] leading-relaxed text-ios-secondary">{{ error }}</p>
-        <button
-          type="button"
-          class="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-ios-blue text-[15px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40 active:scale-[0.99] active:bg-[#0069dd]"
-          @click="reset"
-        >
-          Coba dengan file lain
-        </button>
+    <section class="media-layout">
+      <div class="preview-field video-preview">
+        <DropZone v-if="status === 'idle'" @file="pickFile" />
+        <ResultCard
+          v-else-if="status === 'done'"
+          :url="resultUrl"
+          :name="resultName"
+          @reset="reset"
+        />
+        <template v-else>
+          <RibbonArt tool="video" />
+          <p v-if="file" class="max-w-full text-center font-semibold wrap-anywhere">{{ file.name }}</p>
+        </template>
       </div>
 
-      <ResultCard
-        v-else-if="status === 'done'"
-        :url="resultUrl"
-        :name="resultName"
-        @reset="reset"
-      />
-
-      <div v-else class="flex flex-col gap-5">
-        <div class="flex items-center gap-3 rounded-[12px] bg-ios-bg p-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-ios-blue">
+      <div v-if="status === 'idle'" class="tool-surface">
+        <p class="font-semibold">MP3 atau WAV</p>
+        <p class="mt-2 text-sm text-muted">Pilih video untuk mengatur format dan kualitas audio.</p>
+      </div>
+      <div v-else-if="status === 'error'" class="tool-surface">
+        <p class="font-semibold text-error" role="alert">{{ error }}</p>
+        <button type="button" class="action-primary mt-4" @click="reset">Coba dengan file lain</button>
+      </div>
+      <p v-else-if="status === 'done'" class="tool-surface font-semibold" role="status">Audio siap diunduh.</p>
+      <div v-else class="tool-surface flex flex-col gap-5">
+        <div class="flex items-center gap-3 rounded-[12px] bg-paper p-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-cobalt">
             <svg
               class="size-[18px]"
               viewBox="0 0 24 24"
@@ -152,12 +141,12 @@ onBeforeUnmount(() => {
           </span>
           <div class="min-w-0 flex-1">
             <p class="truncate text-[14px] font-medium">{{ file.name }}</p>
-            <p class="text-[12px] text-ios-secondary">{{ formatBytes(file.size) }}</p>
+            <p class="text-sm text-muted">{{ formatBytes(file.size) }}</p>
           </div>
           <button
             v-if="!busy"
             type="button"
-            class="shrink-0 text-[13px] font-medium text-ios-blue outline-none focus-visible:underline"
+            class="shrink-0 text-sm font-medium text-cobalt outline-none focus-visible:underline"
             @click="reset"
           >
             Ganti
@@ -166,7 +155,7 @@ onBeforeUnmount(() => {
 
         <template v-if="!busy">
           <div>
-            <p class="mb-2 text-[12px] font-medium tracking-wide text-ios-secondary uppercase">
+            <p class="mb-2 text-sm font-medium tracking-wide text-muted uppercase">
               Format
             </p>
             <div class="flex gap-1 rounded-xl bg-black/[0.05] p-1">
@@ -174,12 +163,13 @@ onBeforeUnmount(() => {
                 v-for="option in ['mp3', 'wav']"
                 :key="option"
                 type="button"
-                class="h-9 flex-1 rounded-[9px] text-[13px] font-medium uppercase transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+                class="h-11 flex-1 rounded-[9px] text-sm font-medium uppercase transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
                 :class="
                   format === option
-                    ? 'bg-white text-ios-label shadow-sm'
-                    : 'text-ios-secondary hover:text-ios-label'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-muted hover:text-ink'
                 "
+                 :aria-pressed="format === option"
                 @click="format = option"
               >
                 {{ option }}
@@ -188,7 +178,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-if="format === 'mp3'">
-            <p class="mb-2 text-[12px] font-medium tracking-wide text-ios-secondary uppercase">
+            <p class="mb-2 text-sm font-medium tracking-wide text-muted uppercase">
               Kualitas
             </p>
             <div class="flex gap-1 rounded-xl bg-black/[0.05] p-1">
@@ -196,12 +186,13 @@ onBeforeUnmount(() => {
                 v-for="option in BITRATES"
                 :key="option"
                 type="button"
-                class="h-9 flex-1 rounded-[9px] text-[13px] font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40"
+                class="h-11 flex-1 rounded-[9px] text-sm font-medium transition-[background-color,box-shadow,color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40"
                 :class="
                   bitrate === option
-                    ? 'bg-white text-ios-label shadow-sm'
-                    : 'text-ios-secondary hover:text-ios-label'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-muted hover:text-ink'
                 "
+                 :aria-pressed="bitrate === option"
                 @click="bitrate = option"
               >
                 {{ option.replace('k', '') }} kbps
@@ -211,7 +202,7 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="flex h-12 items-center justify-center rounded-xl bg-ios-blue text-[15px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ios-blue/40 active:scale-[0.99] active:bg-[#0069dd]"
+            class="flex h-12 items-center justify-center rounded-xl bg-cobalt text-[15px] font-semibold text-white transition-[transform,background-color] outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 active:scale-[0.99] active:bg-cobalt-deep"
             @click="convert"
           >
             Konversi ke {{ format.toUpperCase() }}
@@ -219,23 +210,24 @@ onBeforeUnmount(() => {
         </template>
 
         <div v-else>
-          <div class="h-1.5 overflow-hidden rounded-full bg-black/10">
+          <div class="h-1.5 overflow-hidden rounded-full bg-black/10" role="progressbar"
+            aria-label="Konversi audio" :aria-valuenow="status === 'converting' ? Math.round(progress * 100) : undefined">
             <div
-              class="h-full rounded-full bg-ios-blue transition-[width] duration-300"
+              class="h-full rounded-full bg-cobalt transition-[width] duration-300"
               :class="status === 'loading' ? 'w-1/3 animate-pulse' : ''"
               :style="
                 status === 'converting' ? { width: `${Math.max(progress * 100, 2)}%` } : null
               "
             ></div>
           </div>
-          <p class="mt-3 text-center text-[13px] text-ios-secondary" aria-live="polite">
+          <p class="mt-3 text-center text-sm text-muted" aria-live="polite">
             {{ statusText }}
           </p>
         </div>
       </div>
     </section>
 
-    <p class="mt-4 text-center text-[12px] text-ios-secondary">
+    <p class="mt-4 text-center text-sm text-muted">
       Diproses di perangkatmu · File maksimal 2 GB
     </p>
   </div>
