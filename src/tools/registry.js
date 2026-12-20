@@ -23,6 +23,16 @@ export const tools = [
     component: defineAsyncComponent(() => import('./video/VideoTool.vue')),
   },
   {
+    id: 'unduh-video',
+    group: 'Media',
+    hint: 'TikTok atau YouTube jadi MP4',
+    name: 'Unduh Video',
+    short: 'Unduh',
+    keywords: 'tiktok youtube yt shorts url link tautan download mp4 simpan video',
+    icon: ['M12 3v12m-5-5 5 5 5-5', 'M4 16v4h16v-4'],
+    component: defineAsyncComponent(() => import('./download/DownloadTool.vue')),
+  },
+  {
     id: 'jpg',
     group: 'Media',
     hint: 'Potong dan kompres foto',

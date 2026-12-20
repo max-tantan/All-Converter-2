@@ -3,13 +3,18 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// https://vite.dev/config/
+import { downloadVideo } from './server/video.js'
+
+function attachVideoApi(server) {
+  server.middlewares.use((req, res, next) => downloadVideo(req, res, next).catch(next))
+}
 export default defineConfig({
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
   plugins: [
+    { name: 'video-api', configureServer: attachVideoApi, configurePreviewServer: attachVideoApi },
     vue(),
     tailwindcss(),
     VitePWA({
@@ -17,7 +22,7 @@ export default defineConfig({
       manifest: {
         name: 'Toolbox — Alat Pribadi',
         short_name: 'Toolbox',
-        description: 'To-do, konverter video ke audio, utilitas teks, dan QR. Semua di browser.',
+        description: 'To-do, konverter video ke audio, utilitas teks, dan QR. Unduh video TikTok atau YouTube.',
         lang: 'id',
         start_url: '/',
         scope: '/',

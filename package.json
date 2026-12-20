@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "video-api": "node server/start.js",
     "build": "vite build",
     "preview": "vite preview"
   },

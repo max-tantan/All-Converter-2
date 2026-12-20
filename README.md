@@ -1,6 +1,8 @@
 # Toolbox
 
-Kumpulan alat pribadi yang berjalan sepenuhnya di browser. Tanpa backend, tanpa unggah file.
+Kumpulan alat pribadi. Alat lokal memproses file di browser. Unduh Video mengirim tautan ke server untuk mengambil MP4.
+
+- **Unduh Video** — video publik YouTube, Shorts, dan TikTok ke MP4 (maksimal 100 MiB)
 
 - **To-do** — tersimpan di localStorage
 - **Video ke Audio** — MP3/WAV lewat ffmpeg.wasm
@@ -41,6 +43,20 @@ npm run preview   # uji install di localhost
 npm install
 npm run dev
 ```
+
+## Menjalankan Unduh Video
+
+Server membutuhkan Linux, Node.js 22.13+ (atau versi lebih baru yang didukung Vite), Python 3.10+, serta FFmpeg dan ffprobe di PATH. Dari root proyek:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -U 'yt-dlp[default]'
+npm run dev
+```
+
+Buka **Media → Unduh Video**, tempel tautan, pilih **Siapkan video**, lalu **Unduh MP4**. Vite menjalankan endpoint saat dev dan preview. yt-dlp mengambil media, FFmpeg menggabungkan audio dan video jika terpisah. Server menghapus file sementara setelah permintaan selesai.
+
+Untuk hosting frontend statis seperti Vercel, jalankan `npm run video-api` pada server Linux dengan dependensi yang sama. Teruskan `/api/video` dari origin frontend ke server tersebut melalui reverse proxy atau rewrite. API memakai port `PORT` (default 3001). Proxy perlu mendukung respons 100 MiB dan waktu proses hingga tiga menit. Frontend statis saja memerlukan layanan ini agar unduhan berfungsi.
 
 ## Struktur
 

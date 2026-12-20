@@ -8,7 +8,7 @@ defineProps({ shortcut: String })
 const input = ref(null)
 const query = ref('')
 const highlighted = ref(null)
-const order = ['jpg', 'video', 'teks', 'qr', 'baca-qr', 'keamanan', 'todo', 'fokus']
+const order = ['jpg', 'video', 'unduh-video', 'teks', 'qr', 'baca-qr', 'keamanan', 'todo', 'fokus']
 const catalog = order.map((id) => tools.find((tool) => tool.id === id))
 const results = computed(() => searchItems(catalog.map((tool) => ({ ...tool, label: tool.name })), query.value))
 const groups = computed(() => {
